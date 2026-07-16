@@ -21,6 +21,8 @@
   --input: #e8dfd4;
   --ring: #c47d46;
   --radius: 0.75rem;
+  --font-sans-stack: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif-stack: Georgia, Cambria, "Times New Roman", Times, serif;
 }
 
 @theme inline {
@@ -43,8 +45,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --font-sans: var(--font-geist-sans);
-  --font-serif: var(--font-lora);
+  --font-sans: var(--font-sans-stack);
+  --font-serif: var(--font-serif-stack);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -66,7 +68,7 @@ body {
     radial-gradient(circle at 50% -20%, rgba(247, 220, 192, 0.5), transparent 35rem),
     linear-gradient(180deg, #fffdf9 0%, var(--background) 44%);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans-stack);
   text-rendering: optimizeLegibility;
 }
 
