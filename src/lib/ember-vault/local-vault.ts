@@ -19,6 +19,10 @@ export function loadLocalVault(): SealedEmber[] {
   }
 }
 
+export function findLocalEmber(id: string) {
+  return loadLocalVault().find((ember) => ember.id === id) ?? null;
+}
+
 export function saveSealedEmber(artifact: EmberArtifact, unlockAt: string): SealedEmber {
   const sealedEmber: SealedEmber = {
     id: crypto.randomUUID(),

@@ -32,10 +32,10 @@
 
 ## Sprint 5 - Unlock
 
-- [ ] Unlock ritual
-- [ ] Promise reveal
-- [ ] Snapshot reveal
-- [ ] Letter reveal
+- [x] Unlock ritual
+- [x] Promise reveal
+- [x] Snapshot reveal
+- [x] Letter reveal
 
 ## Sprint 6 - Reflection
 

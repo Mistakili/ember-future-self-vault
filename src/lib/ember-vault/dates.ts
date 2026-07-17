@@ -14,6 +14,10 @@ export function getUnlockCopy(unlockAt: string, now = new Date()) {
   return `Opens in ${days} days`;
 }
 
+export function isEmberUnlocked(unlockAt: string, now = new Date()) {
+  return new Date(unlockAt).getTime() <= now.getTime();
+}
+
 export function getSealDateCopy(sealedAt: string) {
   return new Intl.DateTimeFormat("en", {
     month: "long",
