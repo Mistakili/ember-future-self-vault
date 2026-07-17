@@ -4,7 +4,11 @@ import { Flame } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SoftCard } from "@/components/layout/soft-card";
 
-export function EmptyDashboardState() {
+export type EmptyDashboardStateProps = {
+  onSeedDemo?: () => void;
+};
+
+export function EmptyDashboardState({ onSeedDemo }: EmptyDashboardStateProps) {
   return (
     <SoftCard className="flex flex-col items-start gap-5">
       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
@@ -16,9 +20,16 @@ export function EmptyDashboardState() {
           Light your first one.
         </p>
       </div>
-      <Button asChild>
-        <Link href="/embers/new">Light an Ember</Link>
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button asChild>
+          <Link href="/embers/new">Light an Ember</Link>
+        </Button>
+        {onSeedDemo ? (
+          <Button onClick={onSeedDemo} type="button" variant="secondary">
+            Load demo Vault
+          </Button>
+        ) : null}
+      </div>
     </SoftCard>
   );
 }

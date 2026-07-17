@@ -6,7 +6,7 @@ import Link from "next/link";
 import { EmptyDashboardState } from "@/components/ember/empty-dashboard-state";
 import { EmberCard } from "@/components/ember/ember-card";
 import { Button } from "@/components/ui/button";
-import { loadLocalVault } from "@/lib/ember-vault/local-vault";
+import { loadLocalVault, seedDemoVault } from "@/lib/ember-vault/local-vault";
 import type { SealedEmber } from "@/lib/ember-vault/types";
 
 export function VaultDashboard() {
@@ -27,7 +27,7 @@ export function VaultDashboard() {
   }
 
   if (embers.length === 0) {
-    return <EmptyDashboardState />;
+    return <EmptyDashboardState onSeedDemo={() => setEmbers(seedDemoVault())} />;
   }
 
   return (

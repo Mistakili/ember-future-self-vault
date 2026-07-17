@@ -1,6 +1,7 @@
 "use client";
 
 import type { EmberArtifact } from "@/lib/ember-artifacts/types";
+import { buildDemoEmbers } from "@/lib/ember-vault/demo-seeds";
 import type { SealedEmber } from "@/lib/ember-vault/types";
 
 export const emberVaultStorageKey = "ember:vault";
@@ -36,4 +37,18 @@ export function saveSealedEmber(artifact: EmberArtifact, unlockAt: string): Seal
   window.localStorage.setItem(emberVaultStorageKey, JSON.stringify([sealedEmber, ...vault]));
 
   return sealedEmber;
+}
+
+export function seedDemoVault() {
+  const existingVault = loadLocalVault();
+  const demoEmbers = buildDemoEmbers();
+  const existingIds = new Set(existingVault.map((ember) => ember.id));
+  const nextVault = [
+    ...demoEmbers.filter((ember) => !existingIds.has(ember.id)),
+    ...existingVault,
+  ];
+
+  window.localStorage.setItem(emberVaultStorageKey, JSON.stringify(nextVault));
+
+  return nextVault;
 }
