@@ -1,28 +1,7 @@
 import { buildTurnJsonSchema } from "@/lib/ember-engine/schema";
 import type { EmberConversation, EngineDecision } from "@/lib/ember-engine/types";
 import { buildTurnInput, buildTurnInstructions } from "@/lib/ember-engine/prompts";
-
-type OpenAIResponseOutput = {
-  output_text?: string;
-  output?: Array<{
-    content?: Array<{
-      text?: string;
-      type?: string;
-    }>;
-  }>;
-};
-
-function extractOutputText(response: OpenAIResponseOutput) {
-  if (response.output_text) return response.output_text;
-
-  return (
-    response.output
-      ?.flatMap((item) => item.content ?? [])
-      .map((content) => content.text)
-      .filter(Boolean)
-      .join("\n") ?? ""
-  );
-}
+import { extractOutputText, type OpenAIResponseOutput } from "@/lib/openai/responses";
 
 export async function createOpenAITurn(
   conversation: EmberConversation,

@@ -10,12 +10,12 @@
 
 ## Sprint 2 - Letter Generation
 
-- [ ] Generate title
-- [ ] Generate spark
-- [ ] Generate letter
-- [ ] Preserve user-authored promise
-- [ ] Generate high-confidence snapshot
-- [ ] Extract memory keywords
+- [x] Generate title
+- [x] Generate spark
+- [x] Generate letter
+- [x] Preserve user-authored promise
+- [x] Generate high-confidence snapshot
+- [x] Extract memory keywords
 
 ## Sprint 3 - Review & Seal
 
