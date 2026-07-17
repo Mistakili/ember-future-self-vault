@@ -18,7 +18,7 @@ function buildTitle(conversation: EmberConversation) {
   const slots = conversation.slots;
 
   if (slots.primaryTheme && slots.primaryTheme !== "unknown") {
-    return `The ${titleCase(slots.primaryTheme)} Ember`;
+    return titleCase(slots.primaryTheme);
   }
 
   if (slots.coreEventOrGoal) {
@@ -65,17 +65,20 @@ export function buildFallbackArtifact(conversation: EmberConversation): EmberArt
     "Dear future me,",
     "",
     slots.initialIntent
-      ? `I am writing this because ${slots.initialIntent}`
+      ? `I am writing this because ${slots.initialIntent}.`
       : "I am writing this because this moment matters.",
-    slots.whyNow ? `It matters now because ${slots.whyNow}` : null,
-    slots.stakes ? `What feels at stake is this: ${slots.stakes}` : null,
+    slots.whyNow ? `It matters now because ${slots.whyNow}.` : null,
+    slots.stakes ? `What feels at stake is this: ${slots.stakes}.` : null,
     slots.primaryEmotion ? `Right now, I feel ${slots.primaryEmotion}.` : null,
     slots.hiddenTruth ? `The truth underneath it is: ${slots.hiddenTruth}` : null,
-    slots.hopeForFuture ? `When I open this later, I hope I remember ${slots.hopeForFuture}` : null,
+    slots.hopeForFuture ? `When I open this later, I hope I remember ${slots.hopeForFuture}.` : null,
     "",
     `My promise: "${emberPromise}"`,
     "",
-    "Please remember that this version of me cared enough to pause, name it, and preserve it.",
+    "Please remember this version of me clearly.",
+    "",
+    "I did not have everything figured out.",
+    "I cared enough to pause and keep this.",
   ]);
 
   const memoryKeywords = buildKeywords(conversation);
@@ -86,6 +89,9 @@ export function buildFallbackArtifact(conversation: EmberConversation): EmberArt
     letter: letterParts.join("\n"),
     emberPromise,
     timeSnapshot: buildTimeSnapshot(conversation),
-    memoryKeywords: memoryKeywords.length >= 5 ? memoryKeywords : [...memoryKeywords, "memory", "future", "promise"].slice(0, 5),
+    memoryKeywords:
+      memoryKeywords.length >= 5
+        ? memoryKeywords
+        : [...memoryKeywords, "memory", "future", "promise"].slice(0, 5),
   };
 }

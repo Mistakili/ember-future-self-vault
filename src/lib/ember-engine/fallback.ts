@@ -69,7 +69,7 @@ export function buildFallbackDecision(
     return {
       assistantMessage: shortRecovery
         ? "That is enough to begin. Is this mostly about hope, pressure, fear, or becoming someone new?"
-        : "I hear that this matters. What made you want to preserve this moment today?",
+        : "Something in this feels worth keeping. What made you want to preserve it today?",
       state: conversation.state,
       shouldAdvance: !shortRecovery,
       nextState: "spark_discovery",
@@ -90,8 +90,7 @@ export function buildFallbackDecision(
     filledSlots.primaryTheme = theme === "unknown" ? conversation.slots.primaryTheme : theme;
 
     return {
-      assistantMessage:
-        "That gives this Ember a clearer shape. What feels most at stake for you personally?",
+      assistantMessage: "That gives this Ember a clearer shape. What feels most at stake for you?",
       state: conversation.state,
       shouldAdvance: true,
       nextState: "context_gathering",
@@ -117,7 +116,7 @@ export function buildFallbackDecision(
 
     return {
       assistantMessage:
-        "There is something real in that. What are you feeling as you say it out loud?",
+        "There is something real in that. What are you feeling as you say it plainly?",
       state: conversation.state,
       shouldAdvance: true,
       nextState: "emotional_truth",
@@ -137,11 +136,11 @@ export function buildFallbackDecision(
 
     filledSlots.primaryEmotion = emotion;
     filledSlots.fearOrTension = userMessage;
-    filledSlots.hiddenTruth = `This moment carries ${emotion}, but it still matters enough to preserve.`;
+    filledSlots.hiddenTruth = `This moment carries ${emotion}, and it matters enough to preserve.`;
 
     return {
       assistantMessage:
-        "Let’s hold onto that carefully. When your future self opens this, what do you hope they remember?",
+        "Let's hold that carefully. When your future self opens this, what do you hope they remember?",
       state: conversation.state,
       shouldAdvance: true,
       nextState: "future_self_orientation",
@@ -162,7 +161,7 @@ export function buildFallbackDecision(
 
     return {
       assistantMessage:
-        "Before I turn this into a letter later, write one promise to your future self exactly as you want it preserved.",
+        "Before this becomes a letter, write one promise to your future self exactly as you want it preserved.",
       state: conversation.state,
       shouldAdvance: true,
       nextState: "final_words",
@@ -182,7 +181,7 @@ export function buildFallbackDecision(
 
     return {
       assistantMessage:
-        "Good. I have the shape of this Ember now: the moment, what it means, and the promise in your own words.",
+        "Good. We have the shape of it now: the moment, what it means, and the promise in your own words.",
       state: conversation.state,
       shouldAdvance: true,
       nextState: "readiness_check",
@@ -199,7 +198,7 @@ export function buildFallbackDecision(
 
   return {
     assistantMessage:
-      "I can write something meaningful from this now. When you are ready, we can turn it into your Ember.",
+      "There is enough here to preserve. When you are ready, we can turn it into your Ember.",
     state: conversation.state,
     shouldAdvance: false,
     nextState: "readiness_check",
