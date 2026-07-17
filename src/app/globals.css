@@ -79,3 +79,20 @@ body {
 .text-balance {
   text-wrap: balance;
 }
+
+@keyframes ember-seal {
+  0% {
+    box-shadow: 0 0 0 rgba(196, 125, 70, 0);
+    transform: scale(1);
+  }
+
+  45% {
+    box-shadow: 0 0 44px rgba(196, 125, 70, 0.24);
+    transform: scale(0.995);
+  }
+
+  100% {
+    box-shadow: 0 0 0 rgba(196, 125, 70, 0);
+    transform: scale(1);
+  }
+}

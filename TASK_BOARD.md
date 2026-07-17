@@ -19,10 +19,10 @@
 
 ## Sprint 3 - Review & Seal
 
-- [ ] Reading experience
-- [ ] Unlock date picker
-- [ ] Seal animation
-- [ ] Save sealed Ember
+- [x] Reading experience
+- [x] Unlock date picker
+- [x] Seal animation
+- [x] Save sealed Ember
 
 ## Sprint 4 - Dashboard
 

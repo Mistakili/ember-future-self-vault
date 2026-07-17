@@ -9,8 +9,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { createConversation, getMissingSlots, stateLabels } from "@/lib/ember-engine/state-machine";
 import type { EmberArtifact } from "@/lib/ember-artifacts/types";
 import type { EmberConversation } from "@/lib/ember-engine/types";
+import { saveSealedEmber } from "@/lib/ember-vault/local-vault";
+import type { SealedEmber } from "@/lib/ember-vault/types";
 
 const storageKey = "ember:create-conversation";
+const artifactStorageKey = "ember:create-artifact";
 
 type TurnResponse = {
   conversation: EmberConversation;
@@ -36,6 +39,10 @@ export function EmberConversationDemo() {
   const [generationStep, setGenerationStep] = useState<string | null>(null);
   const [artifact, setArtifact] = useState<EmberArtifact | null>(null);
   const [artifactSource, setArtifactSource] = useState<"openai" | "fallback">("fallback");
+  const [unlockAt, setUnlockAt] = useState("");
+  const [isSealing, setIsSealing] = useState(false);
+  const [sealError, setSealError] = useState<string | null>(null);
+  const [sealedEmber, setSealedEmber] = useState<SealedEmber | null>(null);
   const [decisionSource, setDecisionSource] = useState<"openai" | "fallback" | "local">("local");
   const [error, setError] = useState<string | null>(null);
 
@@ -48,6 +55,16 @@ export function EmberConversationDemo() {
       setConversation(JSON.parse(saved) as EmberConversation);
     } catch {
       window.localStorage.removeItem(storageKey);
+    }
+
+    const savedArtifact = window.localStorage.getItem(artifactStorageKey);
+
+    if (!savedArtifact) return;
+
+    try {
+      setArtifact(JSON.parse(savedArtifact) as EmberArtifact);
+    } catch {
+      window.localStorage.removeItem(artifactStorageKey);
     }
   }, []);
 
@@ -101,9 +118,13 @@ export function EmberConversationDemo() {
     setDecisionSource("local");
     setMessage("");
     setArtifact(null);
+    setSealedEmber(null);
+    setUnlockAt("");
+    setSealError(null);
     setGenerationStep(null);
     setError(null);
     window.localStorage.setItem(storageKey, JSON.stringify(nextConversation));
+    window.localStorage.removeItem(artifactStorageKey);
   }
 
   async function generateArtifact() {
@@ -134,13 +155,40 @@ export function EmberConversationDemo() {
       const payload = (await response.json()) as ArtifactResponse;
       setArtifact(payload.artifact);
       setArtifactSource(payload.source);
-      window.localStorage.setItem("ember:create-artifact", JSON.stringify(payload.artifact));
+      setSealedEmber(null);
+      setSealError(null);
+      window.localStorage.setItem(artifactStorageKey, JSON.stringify(payload.artifact));
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : "Something went wrong.");
     } finally {
       setIsGenerating(false);
       setGenerationStep(null);
     }
+  }
+
+  async function sealEmber() {
+    if (!artifact || isSealing) return;
+
+    const selectedDate = unlockAt ? new Date(`${unlockAt}T00:00:00`) : null;
+
+    if (!selectedDate || Number.isNaN(selectedDate.getTime())) {
+      setSealError("Choose an unlock date first.");
+      return;
+    }
+
+    if (selectedDate.getTime() <= Date.now()) {
+      setSealError("Choose a future unlock date.");
+      return;
+    }
+
+    setIsSealing(true);
+    setSealError(null);
+
+    await new Promise((resolve) => setTimeout(resolve, 900));
+
+    const sealed = saveSealedEmber(artifact, selectedDate.toISOString());
+    setSealedEmber(sealed);
+    setIsSealing(false);
   }
 
   return (
@@ -221,7 +269,18 @@ export function EmberConversationDemo() {
         </aside>
       </div>
 
-      {artifact ? <ArtifactReview artifact={artifact} source={artifactSource} /> : null}
+      {artifact ? (
+        <ArtifactReview
+          artifact={artifact}
+          isSealing={isSealing}
+          onSeal={sealEmber}
+          onUnlockAtChange={setUnlockAt}
+          sealError={sealError}
+          sealedEmber={sealedEmber}
+          source={artifactSource}
+          unlockAt={unlockAt}
+        />
+      ) : null}
     </div>
   );
 }
