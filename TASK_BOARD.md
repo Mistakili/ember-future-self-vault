@@ -26,9 +26,9 @@
 
 ## Sprint 4 - Dashboard
 
-- [ ] Locked Ember cards
-- [ ] Unlock status
-- [ ] Minimal countdown copy
+- [x] Locked Ember cards
+- [x] Unlock status
+- [x] Minimal countdown copy
 
 ## Sprint 5 - Unlock
 

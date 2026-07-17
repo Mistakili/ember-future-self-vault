@@ -11,10 +11,9 @@ export function EmptyDashboardState() {
         <Flame className="h-5 w-5" aria-hidden="true" />
       </span>
       <div className="space-y-2">
-        <h2 className="text-2xl font-semibold">No Embers yet</h2>
+        <h2 className="font-serif text-4xl leading-tight">Every story starts with a single ember.</h2>
         <p className="max-w-xl leading-7 text-muted-foreground">
-          Your first Ember will begin with a conversation and end as a sealed
-          letter to your future self.
+          Light your first one.
         </p>
       </div>
       <Button asChild>
