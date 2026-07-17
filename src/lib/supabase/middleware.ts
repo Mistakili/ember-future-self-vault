@@ -9,6 +9,10 @@ export async function updateSession(request: NextRequest) {
     request,
   });
 
+  if (!env.supabaseUrl || !env.supabaseAnonKey) {
+    return response;
+  }
+
   const supabase = createServerClient<Database>(env.supabaseUrl, env.supabaseAnonKey, {
     cookies: {
       getAll() {

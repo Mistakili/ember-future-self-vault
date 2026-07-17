@@ -5,6 +5,10 @@ import { env } from "@/lib/env";
 import type { Database } from "@/lib/supabase/types";
 
 export async function createClient() {
+  if (!env.supabaseUrl || !env.supabaseAnonKey) {
+    throw new Error("Missing Supabase environment variables.");
+  }
+
   const cookieStore = await cookies();
 
   return createServerClient<Database>(env.supabaseUrl, env.supabaseAnonKey, {
