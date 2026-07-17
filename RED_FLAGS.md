@@ -72,3 +72,5 @@ If a sentence is impressive but not human, delete it.
 If a sentence is kind but not specific, sharpen it.
 
 If a sentence sounds like ChatGPT, start over.
+
+No sentence ships unless someone on the team would willingly receive it from their own past self.

@@ -217,3 +217,5 @@ Observation is often stronger than encouragement.
 ## The Final Rule
 
 If a sentence sounds impressive but not human, delete it.
+
+No sentence ships unless someone on the team would willingly receive it from their own past self.
