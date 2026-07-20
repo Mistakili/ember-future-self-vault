@@ -6,7 +6,17 @@ import type {
   EngineDecision,
 } from "@/lib/ember-engine/types";
 
-const emotionWords = ["hopeful", "scared", "afraid", "tired", "excited", "uncertain", "proud"];
+const emotionWords = [
+  "faith",
+  "hopeful",
+  "scared",
+  "afraid",
+  "tired",
+  "excited",
+  "uncertain",
+  "proud",
+  "sad",
+];
 
 function detectTheme(message: string): EmberTheme {
   const lower = message.toLowerCase();
@@ -16,7 +26,7 @@ function detectTheme(message: string): EmberTheme {
   if (lower.includes("scared") || lower.includes("fear") || lower.includes("afraid")) return "fear";
   if (lower.includes("promise")) return "promise";
   if (lower.includes("proud") || lower.includes("accepted") || lower.includes("won")) return "achievement";
-  if (lower.includes("hope")) return "hope";
+  if (lower.includes("hope") || lower.includes("faith") || lower.includes("god")) return "hope";
 
   return "unknown";
 }

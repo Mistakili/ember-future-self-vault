@@ -24,7 +24,7 @@ Recommended judge flow:
 6. Seal it.
 7. Open **The Vault**.
 8. Use **Load demo Vault** for pre-seeded locked and unlocked Embers.
-9. Open **Before the Launch** to experience the unlock ritual.
+9. Click **Open demo unlock** or open **Before the Launch** to experience the unlock ritual.
 
 ## Category
 
@@ -85,6 +85,13 @@ GPT-5.6 powers the parts of Ember where language matters most:
 The model does not own application state. Ember's app-owned state machine decides when the conversation advances, when enough context has been gathered, and what artifact fields are required. GPT-5.6 provides language and interpretation inside those product boundaries.
 
 If `OPENAI_API_KEY` is not set, Ember uses a local fallback generator so judges can still test the full product loop.
+
+For the strongest production demo, configure these Vercel environment variables:
+
+```bash
+OPENAI_API_KEY=<your_key>
+OPENAI_MODEL=gpt-5.6
+```
 
 ## How Codex Accelerated Ember
 

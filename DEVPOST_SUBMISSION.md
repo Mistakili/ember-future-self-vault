@@ -95,12 +95,12 @@ https://github.com/Mistakili/ember-future-self-vault
 5. Seal the Ember.
 6. Open The Vault.
 7. Load demo Vault.
-8. Open the unlocked founder Ember.
+8. Click Open demo unlock.
 9. Show the unlock ritual and reflection.
 10. Explain clearly how GPT-5.6 and Codex were used.
 
 ## Judge Testing Notes
 
-For the fastest test, open the deployed app, go to **The Vault**, click **Load demo Vault**, then open **Before the Launch**.
+For the fastest test, open the deployed app, go to **The Vault**, click **Load demo Vault**, then click **Open demo unlock**.
 
 To test creation, click **Light an Ember** and complete the conversation. The app supports fallback generation if no OpenAI key is configured, so the full loop remains testable.
