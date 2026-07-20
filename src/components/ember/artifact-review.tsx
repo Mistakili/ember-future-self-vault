@@ -16,7 +16,6 @@ type ArtifactReviewProps = {
 
 export function ArtifactReview({
   artifact,
-  source,
   unlockAt,
   sealError,
   sealedEmber,
@@ -34,7 +33,7 @@ export function ArtifactReview({
     >
       <div className="mb-8 space-y-3 border-b pb-6">
         <p className="text-sm uppercase tracking-[0.18em] text-muted-foreground">
-          Generated Ember - {source}
+          Generated Ember
         </p>
         <h2 className="font-serif text-4xl leading-tight">{artifact.title}</h2>
         <p className="max-w-2xl text-lg leading-8 text-muted-foreground">

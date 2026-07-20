@@ -7,7 +7,7 @@ export default function NewEmberPage() {
       <PageHeader
         eyebrow="Create Ember"
         title="Start with what feels true right now."
-        description="Sprint 1 focuses on the AI conversation engine: typing, replies, state advancement, slot filling, and resume."
+        description="A quiet conversation that turns this moment into something your future self can return to."
       />
       <EmberConversationDemo />
     </div>
