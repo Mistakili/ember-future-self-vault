@@ -8,6 +8,7 @@ const stopWords = new Set([
   "apps",
   "because",
   "being",
+  "days",
   "from",
   "full",
   "have",
@@ -75,6 +76,23 @@ function getTextCorpus(conversation: EmberConversation) {
   ]).join(" ");
 }
 
+function includesAny(value: string, terms: string[]) {
+  const lower = value.toLowerCase();
+
+  return terms.some((term) => lower.includes(term));
+}
+
+function truncate(value: string, maxLength = 120) {
+  const cleaned = cleanText(value);
+
+  if (cleaned.length <= maxLength) return cleaned;
+
+  const sliced = cleaned.slice(0, maxLength);
+  const lastSpace = sliced.lastIndexOf(" ");
+
+  return `${sliced.slice(0, lastSpace > 40 ? lastSpace : maxLength).trim()}...`;
+}
+
 function getAdditionalMemory(conversation: EmberConversation) {
   const userMessages = getUserMessages(conversation);
   const promise = conversation.slots.emberPromise;
@@ -98,6 +116,26 @@ function normalizeReason(value: string) {
 
 function normalizeHope(value: string) {
   return cleanText(value).replace(/^that\s+/i, "");
+}
+
+function buildMomentReading(conversation: EmberConversation) {
+  const corpus = getTextCorpus(conversation);
+  const lower = corpus.toLowerCase();
+
+  return {
+    hasFaith: lower.includes("faith") || lower.includes("god"),
+    hasMoneyPressure: includesAny(lower, ["rent", "loan", "zero", "bills", "money"]),
+    hasFireWater: includesAny(lower, ["fire", "water", "waters", "drown", "burn"]),
+    hasStartup: includesAny(lower, ["startup", "launch", "ship", "product", "build"]),
+    hasSchool: includesAny(lower, ["graduation", "student", "school", "final year"]),
+    hasStartingOver: includesAny(lower, ["starting over", "trying again", "begin again"]),
+    core: conversation.slots.coreEventOrGoal ?? conversation.slots.initialIntent,
+    whyNow: conversation.slots.whyNow,
+    stakes: conversation.slots.stakes,
+    feeling: conversation.slots.primaryEmotion,
+    hope: conversation.slots.hopeForFuture ?? conversation.slots.messageToFutureSelf,
+    additionalMemory: getAdditionalMemory(conversation),
+  };
 }
 
 function buildTitle(conversation: EmberConversation) {
@@ -148,55 +186,78 @@ function buildKeywords(conversation: EmberConversation) {
 }
 
 function buildFaithLetter(conversation: EmberConversation, emberPromise: string) {
-  const slots = conversation.slots;
-  const additionalMemory = getAdditionalMemory(conversation);
+  const reading = buildMomentReading(conversation);
   const parts = compact([
     "Dear future me,",
     "",
-    "I am writing this from a hard place.",
-    slots.coreEventOrGoal ? asSentence(slots.coreEventOrGoal) : null,
+    reading.hasMoneyPressure
+      ? "I am writing this from a place where the pressure is not abstract."
+      : "I am writing this from a hard place.",
+    reading.core ? asSentence(truncate(reading.core, 180)) : null,
     "",
-    "But I am not writing this as someone who has given up.",
-    "I am writing because I still have faith in God.",
-    slots.whyNow ? `I wanted to preserve this because ${asSentence(normalizeReason(slots.whyNow))}` : null,
-    slots.stakes ? `What is close and real right now: ${asSentence(slots.stakes)}` : null,
-    "",
-    slots.hopeForFuture
-      ? `When I open this later, remember this: ${asSentence(normalizeHope(slots.hopeForFuture))}`
+    reading.hasMoneyPressure
+      ? "The rent is close. The options feel thin. The numbers do not look kind."
       : null,
-    additionalMemory ? asSentence(additionalMemory) : null,
+    "But this Ember was not written by someone who had given up.",
+    reading.feeling && reading.feeling.toLowerCase().includes("faith")
+      ? "You said it plainly: you were not sad. You were feeling faith."
+      : "You were still reaching for faith.",
+    reading.whyNow ? `You wanted to preserve this because ${asSentence(normalizeReason(reading.whyNow))}` : null,
+    "",
+    reading.hasFireWater
+      ? "You described this moment like passing through waters and fire, trusting that neither would get the final word."
+      : null,
+    reading.hope
+      ? `When this opens, remember this: ${asSentence(normalizeHope(reading.hope))}`
+      : null,
+    reading.additionalMemory && !reading.hasFireWater ? asSentence(reading.additionalMemory) : null,
     "",
     `My promise: "${emberPromise}"`,
     "",
-    "Please remember this version of me clearly.",
-    "I did not have proof yet.",
-    "I had faith.",
+    "Please remember the person who wrote this.",
+    "Not because everything was solved.",
+    "Because even here, with very little in hand, I still believed God would carry me through.",
   ]);
 
   return parts.join("\n");
 }
 
 function buildGeneralLetter(conversation: EmberConversation, emberPromise: string) {
-  const slots = conversation.slots;
-  const additionalMemory = getAdditionalMemory(conversation);
+  const reading = buildMomentReading(conversation);
+  const opening = (() => {
+    if (reading.hasStartup) {
+      return "I am writing this before the thing has proven itself.";
+    }
+
+    if (reading.hasSchool) {
+      return "I am writing this from the edge of a season that is about to change.";
+    }
+
+    if (reading.hasStartingOver) {
+      return "I am writing this from the quiet, difficult place of beginning again.";
+    }
+
+    return reading.core
+      ? `I am writing this because ${asSentence(truncate(reading.core, 160))}`
+      : "I am writing this because this moment matters.";
+  })();
+
   const parts = compact([
     "Dear future me,",
     "",
-    slots.initialIntent
-      ? `I am writing this because ${asSentence(slots.initialIntent).toLowerCase()}`
-      : "I am writing this because this moment matters.",
-    slots.whyNow ? `I wanted to preserve it because ${asSentence(normalizeReason(slots.whyNow))}` : null,
-    slots.stakes ? `What feels close right now: ${asSentence(slots.stakes)}` : null,
-    slots.primaryEmotion ? `Right now, I feel ${asSentence(slots.primaryEmotion).toLowerCase()}` : null,
+    opening,
+    reading.whyNow ? `I wanted to preserve it because ${asSentence(normalizeReason(reading.whyNow))}` : null,
+    reading.stakes ? `What feels close right now is this: ${asSentence(reading.stakes)}` : null,
+    reading.feeling ? `Underneath it, I feel ${asSentence(reading.feeling)}` : null,
     "",
-    slots.hopeForFuture ? `When I open this later, I hope I remember ${asSentence(normalizeHope(slots.hopeForFuture))}` : null,
-    additionalMemory ? asSentence(additionalMemory) : null,
+    reading.hope ? `When I open this later, I hope I remember ${asSentence(normalizeHope(reading.hope))}` : null,
+    reading.additionalMemory ? asSentence(reading.additionalMemory) : null,
     "",
     `My promise: "${emberPromise}"`,
     "",
-    "Please remember this version of me clearly.",
-    "I did not have everything figured out.",
-    "I cared enough to pause and keep this.",
+    "Please remember the person who stopped long enough to keep this.",
+    "Not the polished version.",
+    "This one.",
   ]);
 
   return parts.join("\n");

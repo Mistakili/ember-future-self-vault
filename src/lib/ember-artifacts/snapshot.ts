@@ -20,6 +20,34 @@ function formatLocalDate(date: Date) {
   }).format(date);
 }
 
+function includesAny(value: string, terms: string[]) {
+  const lower = value.toLowerCase();
+
+  return terms.some((term) => lower.includes(term));
+}
+
+function summarizeWorkingOn(value: string | null) {
+  if (!value) return null;
+
+  if (includesAny(value, ["rent", "loan", "zero", "faith", "god"])) {
+    return "Getting through this pressure with faith";
+  }
+
+  if (includesAny(value, ["ember", "startup", "launch", "ship", "product"])) {
+    return "Building something meaningful";
+  }
+
+  if (includesAny(value, ["graduation", "student", "school", "final year"])) {
+    return "Stepping into what comes after school";
+  }
+
+  if (includesAny(value, ["starting over", "trying again", "begin again"])) {
+    return "Beginning again";
+  }
+
+  return value.length > 72 ? `${value.slice(0, 69).trim()}...` : value;
+}
+
 export function buildTimeSnapshot(conversation: EmberConversation, now = new Date()): TimeSnapshot {
   const slots = conversation.slots;
 
@@ -28,7 +56,7 @@ export function buildTimeSnapshot(conversation: EmberConversation, now = new Dat
     localDate: formatLocalDate(now),
     timeLabel: `${new Intl.DateTimeFormat("en", { weekday: "long" }).format(now)} ${getTimeLabel(now)}`,
     theme: slots.primaryTheme && slots.primaryTheme !== "unknown" ? slots.primaryTheme : null,
-    workingOn: slots.coreEventOrGoal,
+    workingOn: summarizeWorkingOn(slots.coreEventOrGoal),
     feeling: slots.primaryEmotion,
     selfDescription: slots.hiddenTruth,
     capturedFrom: ["conversation", "system_time"],
