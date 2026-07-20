@@ -12,7 +12,7 @@ Ember is not a journaling app. It is not a notes app. The ceremony is the produc
 
 Live app:
 
-https://you-are-the-lead-founding-engineer.vercel.app
+https://ember-future-self.vercel.app
 
 Recommended judge flow:
 
