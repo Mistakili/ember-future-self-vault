@@ -1,12 +1,12 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 import { MessageBubble } from "@/components/conversation/message-bubble";
 import { ArtifactReview } from "@/components/ember/artifact-review";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { createConversation, getMissingSlots, stateLabels } from "@/lib/ember-engine/state-machine";
+import { createConversation } from "@/lib/ember-engine/state-machine";
 import type { EmberArtifact } from "@/lib/ember-artifacts/types";
 import type { EmberConversation } from "@/lib/ember-engine/types";
 import { saveSealedEmber } from "@/lib/ember-vault/local-vault";
@@ -17,7 +17,6 @@ const artifactStorageKey = "ember:create-artifact";
 
 type TurnResponse = {
   conversation: EmberConversation;
-  decisionSource: "openai" | "fallback";
 };
 
 type ArtifactResponse = {
@@ -43,7 +42,6 @@ export function EmberConversationDemo() {
   const [isSealing, setIsSealing] = useState(false);
   const [sealError, setSealError] = useState<string | null>(null);
   const [sealedEmber, setSealedEmber] = useState<SealedEmber | null>(null);
-  const [decisionSource, setDecisionSource] = useState<"openai" | "fallback" | "local">("local");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -72,11 +70,6 @@ export function EmberConversationDemo() {
     window.localStorage.setItem(storageKey, JSON.stringify(conversation));
   }, [conversation]);
 
-  const missingSlots = useMemo(
-    () => getMissingSlots(conversation.state, conversation.slots),
-    [conversation],
-  );
-
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -103,7 +96,6 @@ export function EmberConversationDemo() {
 
       const payload = (await response.json()) as TurnResponse;
       setConversation(payload.conversation);
-      setDecisionSource(payload.decisionSource);
       setMessage("");
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : "Something went wrong.");
@@ -115,7 +107,6 @@ export function EmberConversationDemo() {
   function resetConversation() {
     const nextConversation = createConversation();
     setConversation(nextConversation);
-    setDecisionSource("local");
     setMessage("");
     setArtifact(null);
     setSealedEmber(null);
@@ -193,81 +184,60 @@ export function EmberConversationDemo() {
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-        <section className="rounded-lg border bg-card/80 p-5 shadow-sm">
-          <div className="mb-5 flex flex-col gap-2 border-b pb-4 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground">Sprint 2 artifact generation</p>
-              <h2 className="text-2xl font-semibold">{stateLabels[conversation.state]}</h2>
-            </div>
-            <Button type="button" variant="outline" size="sm" onClick={resetConversation}>
-              Reset
-            </Button>
+      <section className="mx-auto max-w-3xl rounded-lg border bg-card/80 p-5 shadow-sm md:p-6">
+        <div className="mb-5 flex flex-col gap-2 border-b pb-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="text-sm text-muted-foreground">Light an Ember</p>
+            <h2 className="text-2xl font-semibold">Begin with what feels true.</h2>
           </div>
+          <Button type="button" variant="outline" size="sm" onClick={resetConversation}>
+            Reset
+          </Button>
+        </div>
 
-          <div className="space-y-4">
-            {conversation.messages.map((item) => (
-              <MessageBubble key={item.id} role={item.role}>
-                {item.content}
-              </MessageBubble>
-            ))}
-          </div>
+        <div className="space-y-4">
+          {conversation.messages.map((item) => (
+            <MessageBubble key={item.id} role={item.role}>
+              {item.content}
+            </MessageBubble>
+          ))}
+        </div>
 
-          <form className="mt-6 grid gap-3" onSubmit={sendMessage}>
-            <Textarea
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              placeholder="Write as much or as little as you want."
-              disabled={isSending || isGenerating}
-            />
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-muted-foreground">
-                {isSending ? "Thinking with you..." : `Decision source: ${decisionSource}`}
-              </p>
-              <div className="flex gap-2">
-                {conversation.state === "readiness_check" ? (
-                  <Button
-                    disabled={isGenerating}
-                    onClick={generateArtifact}
-                    type="button"
-                    variant="secondary"
-                  >
-                    Generate Ember
-                  </Button>
-                ) : null}
-                <Button disabled={isSending || isGenerating || !message.trim()} type="submit">
-                  Send
+        <form className="mt-6 grid gap-3" onSubmit={sendMessage}>
+          <Textarea
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            placeholder="Write as much or as little as you want."
+            disabled={isSending || isGenerating}
+          />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              {isSending ? "Thinking with you..." : "Take your time."}
+            </p>
+            <div className="flex gap-2">
+              {conversation.state === "readiness_check" ? (
+                <Button
+                  disabled={isGenerating}
+                  onClick={generateArtifact}
+                  type="button"
+                  variant="secondary"
+                >
+                  Generate Ember
                 </Button>
-              </div>
-            </div>
-            {generationStep ? (
-              <p className="rounded-lg bg-secondary px-4 py-3 text-sm text-secondary-foreground">
-                {generationStep}
-              </p>
-            ) : null}
-            {error ? <p className="text-sm text-destructive">{error}</p> : null}
-          </form>
-        </section>
-
-        <aside className="rounded-lg border bg-card/70 p-5 shadow-sm">
-          <div className="space-y-5">
-            <div>
-              <p className="text-sm text-muted-foreground">Current state</p>
-              <p className="font-medium">{conversation.state}</p>
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Missing slots</p>
-              <p className="text-sm">{missingSlots.length ? missingSlots.join(", ") : "None"}</p>
-            </div>
-            <div>
-              <p className="mb-2 text-sm text-muted-foreground">Filled slots</p>
-              <pre className="max-h-[32rem] overflow-auto rounded-md bg-secondary p-3 text-xs leading-5">
-                {JSON.stringify(conversation.slots, null, 2)}
-              </pre>
+              ) : null}
+              <Button disabled={isSending || isGenerating || !message.trim()} type="submit">
+                Send
+              </Button>
             </div>
           </div>
-        </aside>
-      </div>
+          {generationStep ? (
+            <p className="rounded-lg bg-secondary px-4 py-3 text-sm text-secondary-foreground">
+              {generationStep}
+            </p>
+          ) : null}
+          {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        </form>
+      </section>
 
       {artifact ? (
         <ArtifactReview
